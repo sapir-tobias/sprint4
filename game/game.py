@@ -4,11 +4,11 @@ import math
 
 import pygame
 
-import audio
-import config as C
-from config import TILE, TOP_BAR_H, SCREEN_WIDTH, SCREEN_HEIGHT
-from sprites import Player, Enemy, Coin
-from menu import draw_background
+import game.audio as audio
+import game.config as C
+from game.config import TILE, TOP_BAR_H, SCREEN_WIDTH, SCREEN_HEIGHT
+from game.sprites import Player, Enemy, Coin
+from game.menu import draw_background
 
 
 def _draw_gear(surf, cx, cy, r, color):

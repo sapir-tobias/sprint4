@@ -3,9 +3,9 @@
 import math
 import pygame
 
-import audio
-import config as C
-from config import SCREEN_WIDTH as W, SCREEN_HEIGHT as H
+import game.audio as audio
+import game.config as C
+from game.config import SCREEN_WIDTH as W, SCREEN_HEIGHT as H
 
 
 # Decorative drifting shapes (Lissajous motion), drawn faintly behind the UI.
@@ -179,8 +179,8 @@ class LevelSelect:
     def _level_thumb(self, i):
         """A small map preview of level `i`, scaled to fit a box. Cached."""
         if i not in self._thumbs:
-            from game import Level
-            from levels import LEVELS
+            from game.game import Level
+            from game.levels import LEVELS
             lvl = Level(LEVELS[i], i, self.total)
             full = pygame.Surface((W, H))
             lvl.draw(full)            # full level render (themed map + entities)

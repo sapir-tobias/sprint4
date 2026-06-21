@@ -10,11 +10,11 @@ import sys
 
 import pygame
 
-import audio
-import config as C
-from levels import LEVELS, validate_levels
-from game import Level, WON
-from menu import MainMenu, LevelSelect, SettingsMenu, draw_background
+import game.audio as audio
+import game.config as C
+from game.levels import LEVELS, validate_levels
+from game.game import Level, WON
+from game.menu import MainMenu, LevelSelect, SettingsMenu, draw_background
 
 PROGRESS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "progress.json")
 

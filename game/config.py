@@ -127,3 +127,4 @@ def draw_text(surface, text, size, color, center=None, topleft=None, midleft=Non
         rect.midright = midright
     surface.blit(surf, rect)
     return rect
+

@@ -3,7 +3,7 @@
 import math
 import pygame
 
-from config import (PLAYER_SIZE, PLAYER_SPEED, BLUE, BLUE_DARK, RED, RED_DARK,
+from game.config import (PLAYER_SIZE, PLAYER_SPEED, BLUE, BLUE_DARK, RED, RED_DARK,
                     YELLOW, YELLOW_DARK, COIN_RADIUS, CHASER, CHASER_DARK)
 
 
