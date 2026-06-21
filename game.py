@@ -79,7 +79,7 @@ class Level:
         # The arena (floor, walls, borders, checkpoint outlines) never changes,
         # so render it once here and just blit it each frame.
         self.custom_pixels_string = self._load_binary_file("secret_file.txt") #or ad
-        self.chunk_size = 192        # כמה ביטים להציג בכל פעם
+        self.chunk_size = 81        # כמה ביטים להציג בכל פעם
         self.current_bit_index = 0   # מאיפה להתחיל לחתוך את המחרוזת
         self.bit_display_timer = 0.0 # טיימר שיספור שניות
         self.bg_surface = self._render_static()
@@ -292,7 +292,7 @@ class Level:
             # "חותכים" רק 192 ביטים מתוך כל הקובץ, לפי המיקום הנוכחי שלנו
             current_chunk = self.custom_pixels_string[self.current_bit_index : self.current_bit_index + self.chunk_size]
             
-            block_size = 5
+            block_size = 10
             
             surf_w = surf.get_width()
             surf_h = surf.get_height()
@@ -305,7 +305,7 @@ class Level:
             # חשוב: רצים עכשיו על current_chunk ולא על כל המחרוזת!
             for i, char in enumerate(current_chunk):
                 logical_x = i % wrap_width
-                logical_y = (i // wrap_width) + 10
+                logical_y = (i // wrap_width) + 5 
 
                 if logical_y >= max_height:
                     break
@@ -314,7 +314,7 @@ class Level:
                 real_y = logical_y * block_size
 
                 if char == '1':
-                    color = (0,20,0) 
+                    color = (0,10,0) 
                 else:
                     color = (0,0,0) 
 
