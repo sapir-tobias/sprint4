@@ -9,6 +9,7 @@ import config as C
 from config import TILE, TOP_BAR_H, SCREEN_WIDTH, SCREEN_HEIGHT
 from sprites import Player, Enemy, Coin
 from menu import draw_background
+import time
 
 
 def _draw_gear(surf, cx, cy, r, color):
@@ -77,7 +78,20 @@ class Level:
 
         # The arena (floor, walls, borders, checkpoint outlines) never changes,
         # so render it once here and just blit it each frame.
+        self.custom_pixels_string = self._load_binary_file("secret_file.txt") #or ad
+        self.chunk_size = 192        # כמה ביטים להציג בכל פעם
+        self.current_bit_index = 0   # מאיפה להתחיל לחתוך את המחרוזת
+        self.bit_display_timer = 0.0 # טיימר שיספור שניות
         self.bg_surface = self._render_static()
+    def _load_binary_file(self, filename):
+        """קורא קובץ בינארי וממיר את המידע למחרוזת של '1' ו-'0'"""
+        try:
+            with open(filename, "rb") as f:
+                # קורא את הקובץ וממיר כל בייט (Byte) ל-8 ביטים של מחרוזת (למשל '10101010')
+                return ''.join(format(byte, '08b') for byte in f.read())
+        except FileNotFoundError:
+            print(f"Warning: File {filename} not found!")
+            return ""
 
     # --- coordinate helpers -------------------------------------------------
     def _px(self, tx):
@@ -226,6 +240,17 @@ class Level:
         if self.goal_msg > 0:
             self.goal_msg -= dt
 
+        if self.custom_pixels_string:
+            self.bit_display_timer += dt  # הוספת הזמן שעבר
+            
+            if self.bit_display_timer >= 1.0:  # אם עברה שנייה (או יותר)
+                self.bit_display_timer = 0.0   # איפוס הטיימר
+                self.current_bit_index += self.chunk_size # קפיצה 192 ביטים קדימה
+                
+                # אם הגענו לסוף הקובץ, נתחיל מהתחלה (לולאה אינסופית)
+                if self.current_bit_index >= len(self.custom_pixels_string):
+                    self.current_bit_index = 0
+
         return PLAYING
 
     # --- drawing ------------------------------------------------------------
@@ -240,12 +265,78 @@ class Level:
         for coin in self.coins:
             coin.draw(surf)
         self.player.draw(surf)
+        #print(self.theme["bg"])
+        #surf.set_at((100, 100), (255, 255, 255))
+        #surf.set_at((200, 200), (170, 170, 250))
+        
+        for i in range(100):
+            pygame.draw.circle(surf, (0, 0, 0), (20+i, 20+i), 0.5, width=0)
+            #surf.set_at((300+i, 300+i), (0, 0, 0))
+        #pygame.draw.rect(sur)
         for e in self.enemies:
             e.draw(surf)
         if self.goal_msg > 0:
             C.draw_text(surf, "Collect all the coins first!", 26, C.RED_DARK,
                         center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT - 26))
         self._draw_hud(surf)
+        # --- Custom Pixel Drawing ---
+        #binary_string = "10101010010101"
+        wrap_width = SCREEN_WIDTH
+
+        # Lock the surface and get direct access to the pixels
+        pixel_array = pygame.PixelArray(surf)
+
+        # Iterate through the binary string
+        pygame.draw.rect(surf, (0, 0, 0), (0, 0, SCREEN_WIDTH, 60))
+        if self.custom_pixels_string:
+            # "חותכים" רק 192 ביטים מתוך כל הקובץ, לפי המיקום הנוכחי שלנו
+            current_chunk = self.custom_pixels_string[self.current_bit_index : self.current_bit_index + self.chunk_size]
+            
+            block_size = 5
+            
+            surf_w = surf.get_width()
+            surf_h = surf.get_height()
+            
+            wrap_width = surf_w // block_size
+            max_height = surf_h // block_size
+
+            pixel_array = pygame.PixelArray(surf)
+
+            # חשוב: רצים עכשיו על current_chunk ולא על כל המחרוזת!
+            for i, char in enumerate(current_chunk):
+                logical_x = i % wrap_width
+                logical_y = (i // wrap_width) + 10
+
+                if logical_y >= max_height:
+                    break
+
+                real_x = logical_x * block_size
+                real_y = logical_y * block_size
+
+                if char == '1':
+                    color = (0,20,0) 
+                else:
+                    color = (0,0,0) 
+
+                for dx in range(block_size):
+                    for dy in range(block_size):
+                        if real_x + dx < surf_w and real_y + dy < surf_h:
+                            pixel_array[real_x + dx, real_y + dy] = color
+
+            del pixel_array
+
+        # --- תוספת: הפס השחור העליון עד גובה 70 ---
+        
+        # --- Draw the HUD ONLY ONCE at the very end ---
+        self._draw_hud(surf)
+       
+
+        # Draw the HUD ONLY ONCE at the very end
+        
+        # pygame.draw.rect(surf, (255,0,0), (0,10,1080,30))
+        # pygame.draw.rect(surf, (255,0,0), (0,0,5,1920))
+        # surf.set_at((100,100),(0,0,0))
+        
 
     def _render_static(self):
         """Render the unchanging arena once (floor, walls, checkpoint outlines and
